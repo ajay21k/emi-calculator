@@ -1,0 +1,276 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Ajay's Loan EMI Calculator</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+
+body {
+    font-family: Arial, sans-serif;
+    background: #F5F6F5;
+    margin: 0;
+    padding: 20px;
+}
+
+.header {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.header h1 {
+    color: #176B52;
+}
+
+.header p {
+    color: #666;
+}
+
+.calculator {
+    background: white;
+    max-width: 600px;
+    margin: 30px auto;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+}
+
+.input-box {
+    margin-bottom: 25px;
+}
+
+label {
+    display: block;
+    margin-bottom: 10px;
+    font-weight: bold;
+    color: #333;
+}
+
+input[type="number"] {
+    width: 95%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    margin-bottom: 10px;
+}
+
+input[type="range"] {
+    width: 100%;
+    accent-color: #176B52;
+    cursor: pointer;
+}
+
+button {
+    width: 100%;
+    padding: 13px;
+    background: #176B52;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    font-size: 16px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #10523E;
+}
+
+.result {
+    background: #EAF3EF;
+    margin-top: 25px;
+    padding: 20px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.result h2 {
+    color: #176B52;
+    font-size: 30px;
+}
+
+.result-details {
+    display: flex;
+    justify-content: space-around;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.result-details div {
+    background: white;
+    padding: 12px;
+    border-radius: 6px;
+    flex: 1;
+    min-width: 120px;
+}
+
+.result-details p {
+    color: #777;
+    font-size: 13px;
+}
+
+.result-details h3 {
+    color: #176B52;
+    font-size: 16px;
+}
+
+@media(max-width:500px) {
+    .calculator {
+        padding: 20px;
+    }
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="header">
+    <h1>Loan EMI Calculator</h1>
+    <p>Calculate your monthly loan EMI easily</p>
+</div>
+
+<div class="calculator">
+
+    <div class="input-box">
+        <label>Loan Amount (₹)</label>
+        <input type="number" id="amount" value="1000000">
+        <input type="range" id="amountRange"
+        min="10000" max="10000000" step="10000" value="1000000">
+    </div>
+
+    <div class="input-box">
+        <label>Interest Rate (% per annum)</label>
+        <input type="number" id="rate" value="9.5" step="0.1">
+        <input type="range" id="rateRange"
+        min="0.1" max="30" step="0.1" value="9.5">
+    </div>
+
+    <div class="input-box">
+        <label>Loan Tenure (Years)</label>
+        <input type="number" id="tenure" value="5">
+        <input type="range" id="tenureRange"
+        min="1" max="30" value="5">
+    </div>
+
+    <button onclick="calculate()">Calculate EMI</button>
+
+    <div class="result">
+
+        <p>Monthly EMI</p>
+        <h2 id="emi">₹21,002</h2>
+
+        <div class="result-details">
+
+            <div>
+                <p>Principal Amount</p>
+                <h3 id="principal">₹10,00,000</h3>
+            </div>
+
+            <div>
+                <p>Total Interest</p>
+                <h3 id="interest">₹2,60,120</h3>
+            </div>
+
+            <div>
+                <p>Total Payment</p>
+                <h3 id="total">₹12,60,120</h3>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let amount = document.getElementById("amount");
+let rate = document.getElementById("rate");
+let tenure = document.getElementById("tenure");
+
+let amountRange = document.getElementById("amountRange");
+let rateRange = document.getElementById("rateRange");
+let tenureRange = document.getElementById("tenureRange");
+
+function formatMoney(value) {
+    return "₹" + Math.round(value).toLocaleString("en-IN");
+}
+
+function calculate() {
+
+    let p = Number(amount.value);
+    let r = Number(rate.value);
+    let t = Number(tenure.value);
+
+    if (!Number.isFinite(p) || !Number.isFinite(r) ||
+        !Number.isFinite(t) || p < 10000 || p > 10000000 ||
+        r <= 0 || r > 30 || t < 1 || t > 30) {
+
+        document.getElementById("emi").innerText = "Invalid input";
+        return;
+    }
+
+    let monthlyRate = r / (12 * 100);
+    let months = t * 12;
+
+    let emi = (p * monthlyRate * Math.pow(1 + monthlyRate, months)) /
+    (Math.pow(1 + monthlyRate, months) - 1);
+
+    let totalPayment = emi * months;
+    let totalInterest = totalPayment - p;
+
+    document.getElementById("emi").innerText =
+    formatMoney(emi);
+
+    document.getElementById("principal").innerText =
+    formatMoney(p);
+
+    document.getElementById("interest").innerText =
+    formatMoney(totalInterest);
+
+    document.getElementById("total").innerText =
+    formatMoney(totalPayment);
+
+}
+
+// Slider changes
+
+amountRange.oninput = function() {
+    amount.value = amountRange.value;
+    calculate();
+}
+
+rateRange.oninput = function() {
+    rate.value = rateRange.value;
+    calculate();
+}
+
+tenureRange.oninput = function() {
+    tenure.value = tenureRange.value;
+    calculate();
+}
+
+// Manual input changes
+
+amount.oninput = function() {
+    amountRange.value = amount.value;
+    calculate();
+}
+
+rate.oninput = function() {
+    rateRange.value = rate.value;
+    calculate();
+}
+
+tenure.oninput = function() {
+    tenureRange.value = tenure.value;
+    calculate();
+}
+
+calculate();
+
+</script>
+
+</body>
+</html>
